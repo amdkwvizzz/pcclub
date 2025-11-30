@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GameVerse | Живой Игровой Портал</title>
+    
+    <!-- Подключаем Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Подключаем Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <!-- Подключаем Шрифты -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;800&family=Orbitron:wght@400;700&family=Press+Start+2P&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- Иконки FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* --- CSS ПЕРЕМЕННЫЕ --- */
+        :root {
+            --transition-speed: 0.4s;
+            
+            /* Дефолтные значения */
+            --bg-body: #ffffff;
+            --bg-sidebar: #f0f0f0;
+            --bg-card: #f3f4f6;
+            --text-main: #1f2937;
+            --text-muted: #6b7280;
+            --accent-color: #3b82f6;
+            --border-color: transparent;
+            --border-width: 1px;
+            --glow-effect: 0 0 10px rgba(59, 130, 246, 0.5);
+            --border-radius: 0.5rem;
+            --skew-angle: 0deg;
+            
+            --font-head: 'Orbitron', sans-serif;
+            --font-body: 'Montserrat', sans-serif;
+            
+            /* Z-Index слои */
+            --z-bg: 0;
+            --z-content: 10;
+            --z-nav: 40;
+            --z-sidebar: 50;
+            --z-toast: 90;
+            --z-modal: 100;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            font-family: var(--font-body);
+            transition: all var(--transition-speed);
+            overflow-x: hidden;
+            padding-left: 0; 
+        }
+
+        @media (min-width: 768px) {
+            body { padding-left: 96px; } 
+        }
+
+        h1, h2, h3, .logo-font { font-family: var(--font-head); }
+
+        /* --- ТЕМЫ ВРЕМЕНИ (Базовые цвета) --- */
+        body.time-morning { --bg-body: #e0f2fe; --bg-sidebar: #d0e8fc; --bg-card: #ffffff; --text-main: #0c4a6e; --text-muted: #577f96; }
+        body.time-day { --bg-body: #f8fafc; --bg-sidebar: #e2e8f0; --bg-card: #ffffff; --text-main: #1e293b; --text-muted: #64748b; }
+        body.time-evening { --bg-body: #fff7ed; --bg-sidebar: #ffedd5; --bg-card: #fffaf0; --text-main: #7c2d12; --text-muted: #9a6d5b; }
+        body.time-night { --bg-body: #0f172a; --bg-sidebar: #1e293b; --bg-card: #1e293b; --text-main: #e2e8f0; --text-muted: #94a3b8; }
+
+        /* --- НАСТРОЕНИЯ --- */
+        
+        /* 1. ZEN */
+        body.mood-zen {
+            --accent-color: #10b981; 
+            --border-radius: 1.5rem;
+            --glow-effect: 0 10px 15px -3px rgba(16, 185, 129, 0.2);
+            --font-head: 'Montserrat', sans-serif;
+            --border-width: 0px;
+        }
+        body.mood-zen.time-night { --bg-body: #064e3b; --bg-card: #065f46; --text-main: #ecfdf5; }
+
+        /* 2. ACTION */
+        body.mood-action {
+            --accent-color: #ef4444; 
+            --border-radius: 0px;
+            --skew-angle: -3deg;
+            --glow-effect: 5px 5px 0px #7f1d1d;
+            --font-head: 'Orbitron', sans-serif;
+            --border-color: #ef4444;
+            --border-width: 2px;
+        }
+        body.mood-action.time-day { --bg-body: #fff1f2; --bg-card: #ffe4e6; --text-main: #881337; }
+        body.mood-action.time-night { --bg-body: #111827; --bg-card: #1f2937; --text-main: #ffffff; }
+
+        body.mood-action .btn-primary, 
+        body.mood-action .custom-card { transform: skewX(-3deg); }
+        body.mood-action .custom-card img { transform: skewX(3deg) scale(1.1); }
+
+        /* 3. MYSTERY */
+        body.mood-mystery {
+            --accent-color: #d946ef; 
+            --border-radius: 0.5rem;
+            --glow-effect: 0 0 20px var(--accent-color);
+            --border-color: rgba(217, 70, 239, 0.3);
+            --border-width: 1px;
+        }
+        body.mood-mystery.time-day { --bg-body: #faf5ff; --bg-card: #ffffff; --text-main: #581c87; }
+        body.mood-mystery.time-night { --bg-body: #0f0720; --bg-card: #1e103f; --text-main: #e9d5ff; }
+
+        /* 4. RETRO */
+        body.mood-retro {
+            --accent-color: #facc15; 
+            --border-radius: 0px;
+            --glow-effect: none;
+            --font-head: 'Press Start 2P', cursive;
+            --font-body: 'Press Start 2P', cursive;
+            --border-color: #facc15;
+            --border-width: 2px;
+            font-size: 12px;
+            line-height: 1.8;
+        }
+        body.mood-retro .custom-card { border-style: dashed; }
+        body.mood-retro.time-day { --bg-body: #fef9c3; --bg-card: #fef08a; --text-main: #854d0e; }
+        body.mood-retro.time-night { --bg-body: #202020; --bg-card: #000000; --text-main: #facc15; }
+
+        /* 5. MINIMAL */
+        body.mood-minimal {
+            --accent-color: #000000;
+            --border-radius: 0px;
+            --glow-effect: none;
+            --font-head: 'Courier Prime', monospace;
+            --font-body: 'Courier Prime', monospace;
+            --border-color: #000000;
+            --border-width: 2px;
+        }
+        body.mood-minimal.time-night {
+            --bg-body: #000000; --bg-card: #1a1a1a; --text-main: #ffffff; --accent-color: #ffffff; --border-color: #ffffff;
+        }
+        body.mood-minimal .custom-card { box-shadow: none; border: 2px solid var(--border-color); }
+        body.mood-minimal .btn-primary { background: var(--accent-color); color: var(--bg-body); border: none; }
+
+        /* --- UI ЭЛЕМЕНТЫ --- */
+        .sidebar {
+            background-color: var(--bg-sidebar);
+            border-right: 1px solid rgba(0,0,0,0.05);
+            transition: background-color var(--transition-speed);
+            z-index: var(--z-sidebar);
+            overflow: visible; 
+        }
+
+        .mood-btn {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            background-color: var(--bg-card);
+            color: var(--text-muted);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            margin-bottom: 8px;
+            border: var(--border-width) solid var(--border-color);
+            cursor: pointer;
+        }
+        
+        .mood-btn:hover {
+            transform: scale(1.1);
+            color: var(--accent-color);
+            box-shadow: 0 0 15px var(--accent-color);
+            z-index: 10;
+        }
+        
+        .mood-btn.active {
+            background-color: var(--accent-color);
+            color: var(--bg-body); 
+            border-color: var(--accent-color);
+        }
+        body.mood-retro .mood-btn.active { color: black; background: var(--accent-color); }
+
+        .mood-btn::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            left: 120%;
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--text-main);
+            color: var(--bg-body);
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s;
+            white-space: nowrap;
+            font-family: var(--font-body);
+            font-weight: bold;
+            z-index: 9999;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+            visibility: hidden;
+        }
+        .mood-btn:hover::after { opacity: 1; visibility: visible; }
+
+        .custom-card {
+            background-color: var(--bg-card);
+            border-radius: var(--border-radius);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+            border: var(--border-width) solid var(--border-color);
+            position: relative;
+            z-index: 1;
+        }
+        .custom-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-color);
+            box-shadow: var(--glow-effect);
+            z-index: 2;
+        }
+
+        .btn-primary {
+            background-color: var(--accent-color);
+            color: var(--bg-body);
+            border-radius: var(--border-radius);
+            transition: all 0.3s;
+            box-shadow: var(--glow-effect);
+            border: var(--border-width) solid transparent;
+            font-weight: bold;
+        }
+        .btn-primary:hover { filter: brightness(1.1); transform: scale(1.02); }
+
+        .accent-text { color: var(--accent-color); text-shadow: var(--glow-effect); }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+        }
+        .animate-float { animation: float 5s ease-in-out infinite; }
+
+        .reveal { opacity: 0; transform: translateY(30px); transition: all 0.8s ease-out; }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+
+        .canvas-container {
+            width: 100%; height: 300px; position: relative;
+            border-radius: var(--border-radius); overflow: hidden; background: transparent;
+        }
+
+        .hero-bg-blob { position: absolute; z-index: var(--z-bg); filter: blur(60px); opacity: 0.3; }
+        .hero-content { position: relative; z-index: var(--z-content); }
+        header { z-index: var(--z-nav); }
+
+        /* Modal */
+        #game-modal { display: none; align-items: center; justify-content: center; }
+        #game-modal.hidden { display: none; }
+
+        /* NEW: Search Bar Style */
+        .search-input {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            border-radius: 20px;
+            padding: 8px 16px;
+            padding-left: 36px;
+            width: 200px;
+            transition: width 0.3s;
+            outline: none;
+        }
+        .search-input:focus { width: 260px; border-color: var(--accent-color); }
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        /* NEW: Favorite Heart Btn */
+        .fav-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 10;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.5);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+        }
+        .fav-btn:hover { background: var(--accent-color); transform: scale(1.1); }
+        .fav-btn.active { background: #ef4444; color: white; }
+
+        /* NEW: Toast Notification */
+        #toast-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: var(--z-toast);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .toast {
+            background: var(--bg-card);
+            color: var(--text-main);
+            padding: 12px 20px;
+            border-radius: var(--border-radius);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-left: 4px solid var(--accent-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transform: translateX(100%);
+            animation: slideIn 0.3s forwards, fadeOut 0.5s 2.5s forwards;
+            min-width: 250px;
+        }
+        @keyframes slideIn { to { transform: translateX(0); } }
+        @keyframes fadeOut { to { opacity: 0; transform: translateY(10px); } }
+
+        /* NEW: Scroll To Top */
+        #scroll-top {
+            position: fixed;
+            bottom: 20px;
+            right: 80px; /* Left of toast usually */
+            width: 40px;
+            height: 40px;
+            background: var(--accent-color);
+            color: var(--bg-body);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 80;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s;
+            box-shadow: var(--glow-effect);
+        }
+        #scroll-top.visible { opacity: 1; pointer-events: all; }
+        #scroll-top:hover { transform: translateY(-5px); }
+    </style>
+</head>
+<body class="mood-zen time-day">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar fixed left-0 top-0 h-full w-24 hidden md:flex flex-col items-center py-6 shadow-xl">
+        <div class="mb-6 text-2xl accent-text animate-pulse cursor-pointer" onclick="window.scrollTo(0,0)">
+            <i class="fa-solid fa-gamepad"></i>
+        </div>
+
+        <div class="text-[10px] font-bold opacity-50 mb-2 uppercase text-center" style="font-family: var(--font-body)">Стиль</div>
+        <div class="flex flex-col gap-3 items-center w-full mb-4">
+            <button class="mood-btn active" onclick="setMood('zen')" data-mood="zen" data-tooltip="Дзен"><i class="fa-solid fa-leaf"></i></button>
+            <button class="mood-btn" onclick="setMood('action')" data-mood="action" data-tooltip="Экшен"><i class="fa-solid fa-fire"></i></button>
+            <button class="mood-btn" onclick="setMood('mystery')" data-mood="mystery" data-tooltip="Мистика"><i class="fa-solid fa-ghost"></i></button>
+            <button class="mood-btn" onclick="setMood('retro')" data-mood="retro" data-tooltip="Ретро"><i class="fa-solid fa-gamepad"></i></button>
+            <button class="mood-btn" onclick="setMood('minimal')" data-mood="minimal" data-tooltip="Минимал"><i class="fa-solid fa-circle-half-stroke"></i></button>
+        </div>
+
+        <div class="text-[10px] font-bold opacity-50 mb-2 uppercase text-center mt-auto" style="font-family: var(--font-body)">Время</div>
+        <div class="flex flex-col gap-3 items-center w-full pb-6">
+            <button id="btn-auto" onclick="toggleAutoTime()" class="mood-btn active" data-tooltip="Авто: ВКЛ"><i class="fa-solid fa-clock-rotate-left"></i></button>
+            <div id="manual-time-group" class="hidden flex-col gap-2 items-center w-full transition-all">
+                <div class="w-8 h-px bg-[var(--text-muted)] opacity-30 my-1"></div>
+                <button onclick="setManualTime('morning')" class="mood-btn" style="width: 40px; height: 40px;" data-time="morning" data-tooltip="Утро"><i class="fa-solid fa-sun text-yellow-400"></i></button>
+                <button onclick="setManualTime('day')" class="mood-btn" style="width: 40px; height: 40px;" data-time="day" data-tooltip="День"><i class="fa-solid fa-cloud-sun text-blue-400"></i></button>
+                <button onclick="setManualTime('evening')" class="mood-btn" style="width: 40px; height: 40px;" data-time="evening" data-tooltip="Вечер"><i class="fa-solid fa-sunset text-orange-400"></i></button>
+                <button onclick="setManualTime('night')" class="mood-btn" style="width: 40px; height: 40px;" data-time="night" data-tooltip="Ночь"><i class="fa-solid fa-moon text-purple-400"></i></button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- HEADER -->
+    <header class="fixed w-full md:w-[calc(100%-96px)] md:left-24 backdrop-blur-md bg-opacity-80 transition-all duration-300 top-0 border-b border-[var(--border-color)]" id="navbar">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="logo-font text-xl font-bold flex items-center gap-2 md:hidden">
+                <i class="fa-solid fa-gamepad accent-text"></i>
+                <span>GAME<span class="accent-text">VERSE</span></span>
+            </div>
+            
+            <nav class="hidden md:flex gap-8 font-semibold ml-4 text-sm uppercase tracking-wider items-center">
+                <a href="#hero" class="hover:text-[var(--accent-color)] transition-colors">Главная</a>
+                <a href="#characters" class="hover:text-[var(--accent-color)] transition-colors">Герои 3D</a>
+                <a href="#games" class="hover:text-[var(--accent-color)] transition-colors">Игры</a>
+                
+                <!-- NEW: SEARCH BAR -->
+                <div class="relative ml-4">
+                    <i class="fa-solid fa-search search-icon"></i>
+                    <input type="text" id="game-search" class="search-input" placeholder="Поиск игры..." onkeyup="searchGames()">
+                </div>
+            </nav>
+
+            <div class="flex items-center gap-4">
+                <div class="text-right hidden sm:block">
+                    <div id="clock" class="font-mono font-bold text-lg leading-none">12:00:00</div>
+                    <div id="time-label" class="text-xs opacity-70 font-bold uppercase tracking-wider">Авто</div>
+                </div>
+                <button id="mobile-menu-btn" class="md:hidden text-2xl ml-2"><i class="fa-solid fa-bars"></i></button>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="md:hidden hidden bg-[var(--bg-card)] p-4 shadow-lg absolute w-full top-full left-0 border-t border-[var(--border-color)] overflow-y-auto max-h-[80vh] z-50">
+            <div class="mb-4">
+                <input type="text" class="w-full p-2 border rounded bg-[var(--bg-body)]" placeholder="Поиск..." onkeyup="searchGamesMobile(this.value)">
+            </div>
+            <div class="flex flex-wrap justify-center gap-4 mb-4 pb-4 border-b border-[var(--border-color)]">
+                <button class="mood-btn active" onclick="setMood('zen')"><i class="fa-solid fa-leaf"></i></button>
+                <button class="mood-btn" onclick="setMood('action')"><i class="fa-solid fa-fire"></i></button>
+                <button class="mood-btn" onclick="setMood('mystery')"><i class="fa-solid fa-ghost"></i></button>
+                <button class="mood-btn" onclick="setMood('retro')"><i class="fa-solid fa-gamepad"></i></button>
+                <button class="mood-btn" onclick="setMood('minimal')"><i class="fa-solid fa-circle-half-stroke"></i></button>
+            </div>
+            <nav class="flex flex-col gap-4 text-center font-bold">
+                <a href="#hero" class="py-2 rounded bg-[var(--accent-color)] text-[var(--bg-body)]">Главная</a>
+                <a href="#games" class="py-2">Игры</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- HERO -->
+    <section id="hero" class="min-h-screen flex items-center justify-center pt-20 relative overflow-hidden">
+        <div class="hero-bg-blob top-1/4 left-1/4 w-64 h-64 bg-[var(--accent-color)] rounded-full animate-float"></div>
+        <div class="hero-bg-blob bottom-1/4 right-1/4 w-80 h-80 bg-[var(--text-muted)] rounded-full animate-float" style="animation-delay: 2s;"></div>
+        <div class="hero-content container mx-auto px-4 text-center">
+            <span class="inline-block py-1 px-3 rounded-full border-2 border-[var(--accent-color)] text-[var(--accent-color)] text-xs font-bold mb-4 reveal tracking-widest uppercase bg-[var(--bg-card)]">System Online v2.4</span>
+            <h1 class="text-4xl md:text-7xl font-bold mb-6 reveal logo-font leading-tight">REALITY <span class="accent-text">2.0</span></h1>
+            <p class="text-lg md:text-xl mb-8 max-w-2xl mx-auto opacity-80 reveal" style="font-family: var(--font-body)">
+                Твоя персональная метавселенная.<br>Статус: <span id="system-status" class="font-bold accent-text border-b-2 border-[var(--accent-color)]">ZEN</span>
+            </p>
+            <div class="flex flex-col md:flex-row gap-4 justify-center reveal">
+                <a href="#games" class="btn-primary px-8 py-4 flex items-center justify-center gap-3 font-bold text-lg uppercase tracking-wide"><i class="fa-solid fa-play"></i> Библиотека</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- CHARACTERS 3D -->
+    <section id="characters" class="py-20 bg-[var(--bg-body)]">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-12 reveal">
+                <h2 class="text-3xl font-bold mb-2 uppercase">Персонажи</h2>
+                <p class="opacity-70 font-mono text-sm">Интерактивные 3D Модели</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="custom-card p-6 reveal">
+                    <div id="char-1" class="canvas-container cursor-move"></div>
+                    <div class="mt-6 text-center border-t border-[var(--border-color)] pt-4">
+                        <h3 class="text-xl font-bold">MK-IV Guardian</h3><p class="text-xs opacity-60 uppercase tracking-widest mt-1">Defense Unit</p>
+                    </div>
+                </div>
+                <div class="custom-card p-6 reveal" style="transition-delay: 100ms;">
+                    <div id="char-2" class="canvas-container cursor-move"></div>
+                    <div class="mt-6 text-center border-t border-[var(--border-color)] pt-4">
+                        <h3 class="text-xl font-bold">Drone X</h3><p class="text-xs opacity-60 uppercase tracking-widest mt-1">Scout Unit</p>
+                    </div>
+                </div>
+                <div class="custom-card p-6 reveal" style="transition-delay: 200ms;">
+                    <div id="char-3" class="canvas-container cursor-move"></div>
+                    <div class="mt-6 text-center border-t border-[var(--border-color)] pt-4">
+                        <h3 class="text-xl font-bold">Prism Core</h3><p class="text-xs opacity-60 uppercase tracking-widest mt-1">Energy Source</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- GAMES LIBRARY -->
+    <section id="games" class="py-20 bg-[var(--bg-card)]">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-10 reveal border-b border-[var(--border-color)] pb-4">
+                <div><h2 class="text-3xl font-bold uppercase">Библиотека Игр</h2></div>
+                <div class="flex flex-wrap gap-2 mt-4 md:mt-0">
+                    <button class="filter-btn active px-4 py-1 text-sm border border-[var(--border-color)] hover:bg-[var(--accent-color)] hover:text-[var(--bg-body)] transition uppercase font-bold" onclick="filterGames('all')">Все</button>
+                    <button class="filter-btn px-4 py-1 text-sm border border-[var(--border-color)] hover:bg-[var(--accent-color)] hover:text-[var(--bg-body)] transition uppercase font-bold" onclick="filterGames('rpg')">RPG</button>
+                    <button class="filter-btn px-4 py-1 text-sm border border-[var(--border-color)] hover:bg-[var(--accent-color)] hover:text-[var(--bg-body)] transition uppercase font-bold" onclick="filterGames('action')">Action</button>
+                    <button class="filter-btn px-4 py-1 text-sm border border-[var(--border-color)] hover:bg-[var(--accent-color)] hover:text-[var(--bg-body)] transition uppercase font-bold" onclick="filterGames('racing')">Racing</button>
+                    <button class="filter-btn px-4 py-1 text-sm border border-[var(--border-color)] hover:bg-[var(--accent-color)] hover:text-[var(--bg-body)] transition uppercase font-bold" onclick="filterGames('strategy')">Strategy</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8" id="games-grid">
+                <!-- Game 1 -->
+                <article class="custom-card group cursor-pointer reveal overflow-hidden" data-category="rpg" data-title="Cyber Soul">
+                    <button class="fav-btn" onclick="toggleFav(this, 'Cyber Soul'); event.stopPropagation();"><i class="fa-regular fa-heart"></i></button>
+                    <div class="h-48 relative overflow-hidden bg-gray-800" onclick="openModal('Cyber Soul', 'Мрачный киберпанк RPG.', 'mystery')">
+                        <img src="https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&q=80&w=800" class="w-full h-full object-cover group-hover:scale-110 transition duration-500 opacity-80 group-hover:opacity-100">
+                        <div class="absolute top-2 left-2 bg-[var(--accent-color)] text-[var(--bg-body)] text-xs px-2 py-1 font-bold uppercase">New</div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-lg font-bold mb-1">Cyber Soul</h3>
+                        <div class="text-xs opacity-60 uppercase font-mono">RPG // 2077</div>
+                    </div>
+                </article>
+
+                <!-- Game 2 -->
+                <article class="custom-card group cursor-pointer reveal overflow-hidden" data-category="action" data-title="Mars War">
+                    <button class="fav-btn" onclick="toggleFav(this, 'Mars War'); event.stopPropagation();"><i class="fa-regular fa-heart"></i></button>
+                    <div class="h-48 relative overflow-hidden bg-gray-800" onclick="openModal('Mars War', 'Шутер на Марсе.', 'action')">
+                        <img src="https://images.unsplash.com/photo-1552820728-8b83bb6b773f?auto=format&fit=crop&q=80&w=800" class="w-full h-full object-cover group-hover:scale-110 transition duration-500 opacity-80 group-hover:opacity-100">
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-lg font-bold mb-1">Mars War</h3>
+                        <div class="text-xs opacity-60 uppercase font-mono">Shooter // Sci-Fi</div>
+                    </div>
+                </article>
+
+                <!-- Game 3 -->
+                <article class="custom-card group cursor-pointer reveal overflow-hidden" data-category="rpg" data-title="Forest Tales">
+                    <button class="fav-btn" onclick="toggleFav(this, 'Forest Tales'); event.stopPropagation();"><i class="fa-regular fa-heart"></i></button>
+                    <div class="h-48 relative overflow-hidden bg-gray-800" onclick="openModal('Forest Tales', 'Магический лес.', 'zen')">
+                        <img src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&q=80&w=800" class="w-full h-full object-cover group-hover:scale-110 transition duration-500 opacity-80 group-hover:opacity-100">
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-lg font-bold mb-1">Forest Tales</h3>
+                        <div class="text-xs opacity-60 uppercase font-mono">Adventure // Magic</div>
+                    </div>
+                </article>
+
+                <!-- NEW Game 4 -->
+                <article class="custom-card group cursor-pointer reveal overflow-hidden" data-category="racing" data-title="Neon Velocity">
+                    <button class="fav-btn" onclick="toggleFav(this, 'Neon Velocity'); event.stopPropagation();"><i class="fa-regular fa-heart"></i></button>
+                    <div class="h-48 relative overflow-hidden bg-gray-800" onclick="openModal('Neon Velocity', 'Сверхсветовые гонки по неоновым трассам.', 'mystery')">
+                        <img src="https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&q=80&w=800" class="w-full h-full object-cover group-hover:scale-110 transition duration-500 opacity-80 group-hover:opacity-100">
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-lg font-bold mb-1">Neon Velocity</h3>
+                        <div class="text-xs opacity-60 uppercase font-mono">Racing // Speed</div>
+                    </div>
+                </article>
+
+                <!-- NEW Game 5 -->
+                <article class="custom-card group cursor-pointer reveal overflow-hidden" data-category="strategy" data-title="Pixel Kingdom">
+                    <button class="fav-btn" onclick="toggleFav(this, 'Pixel Kingdom'); event.stopPropagation();"><i class="fa-regular fa-heart"></i></button>
+                    <div class="h-48 relative overflow-hidden bg-gray-800" onclick="openModal('Pixel Kingdom', 'Построй свою империю по пикселям.', 'retro')">
+                        <img src="https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&q=80&w=800" class="w-full h-full object-cover group-hover:scale-110 transition duration-500 opacity-80 group-hover:opacity-100">
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-lg font-bold mb-1">Pixel Kingdom</h3>
+                        <div class="text-xs opacity-60 uppercase font-mono">Strategy // 8-Bit</div>
+                    </div>
+                </article>
+
+                <!-- NEW Game 6 -->
+                <article class="custom-card group cursor-pointer reveal overflow-hidden" data-category="action" data-title="Mecha Arena">
+                    <button class="fav-btn" onclick="toggleFav(this, 'Mecha Arena'); event.stopPropagation();"><i class="fa-regular fa-heart"></i></button>
+                    <div class="h-48 relative overflow-hidden bg-gray-800" onclick="openModal('Mecha Arena', 'Битвы гигантских роботов.', 'action')">
+                        <img src="https://images.unsplash.com/photo-1614726365723-49cfae92782f?auto=format&fit=crop&q=80&w=800" class="w-full h-full object-cover group-hover:scale-110 transition duration-500 opacity-80 group-hover:opacity-100">
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-lg font-bold mb-1">Mecha Arena</h3>
+                        <div class="text-xs opacity-60 uppercase font-mono">Action // Mecha</div>
+                    </div>
+                </article>
+                
+                <!-- NEW Game 7 -->
+                <article class="custom-card group cursor-pointer reveal overflow-hidden" data-category="rpg" data-title="Void Walker">
+                    <button class="fav-btn" onclick="toggleFav(this, 'Void Walker'); event.stopPropagation();"><i class="fa-regular fa-heart"></i></button>
+                    <div class="h-48 relative overflow-hidden bg-gray-800" onclick="openModal('Void Walker', 'Исследуй пустоту за пределами реальности.', 'mystery')">
+                        <img src="https://images.unsplash.com/photo-1626388900407-c816654be1c7?auto=format&fit=crop&q=80&w=800" class="w-full h-full object-cover group-hover:scale-110 transition duration-500 opacity-80 group-hover:opacity-100">
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-lg font-bold mb-1">Void Walker</h3>
+                        <div class="text-xs opacity-60 uppercase font-mono">RPG // Horror</div>
+                    </div>
+                </article>
+
+                <!-- NEW Game 8 -->
+                <article class="custom-card group cursor-pointer reveal overflow-hidden" data-category="racing" data-title="Drift City">
+                    <button class="fav-btn" onclick="toggleFav(this, 'Drift City'); event.stopPropagation();"><i class="fa-regular fa-heart"></i></button>
+                    <div class="h-48 relative overflow-hidden bg-gray-800" onclick="openModal('Drift City', 'Уличные гонки в открытом мире.', 'action')">
+                        <img src="https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&q=80&w=800" class="w-full h-full object-cover group-hover:scale-110 transition duration-500 opacity-80 group-hover:opacity-100">
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-lg font-bold mb-1">Drift City</h3>
+                        <div class="text-xs opacity-60 uppercase font-mono">Racing // Open World</div>
+                    </div>
+                </article>
+
+                <!-- NEW Game 9 -->
+                <article class="custom-card group cursor-pointer reveal overflow-hidden" data-category="strategy" data-title="Space Tycoon">
+                    <button class="fav-btn" onclick="toggleFav(this, 'Space Tycoon'); event.stopPropagation();"><i class="fa-regular fa-heart"></i></button>
+                    <div class="h-48 relative overflow-hidden bg-gray-800" onclick="openModal('Space Tycoon', 'Экономическая стратегия в космосе.', 'minimal')">
+                        <img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&q=80&w=800" class="w-full h-full object-cover group-hover:scale-110 transition duration-500 opacity-80 group-hover:opacity-100">
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-lg font-bold mb-1">Space Tycoon</h3>
+                        <div class="text-xs opacity-60 uppercase font-mono">Strategy // Sim</div>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="py-10 border-t border-[var(--border-color)] bg-[var(--bg-sidebar)] text-center">
+        <div class="container mx-auto px-4">
+            <span class="logo-font font-bold text-xl block mb-4">GAME<span class="accent-text">VERSE</span></span>
+            <p class="text-xs opacity-50 font-mono">SYSTEM STATUS: OPTIMAL</p>
+        </div>
+    </footer>
+
+    <!-- MODAL -->
+    <div id="game-modal" class="fixed inset-0 z-[100] hidden bg-black bg-opacity-90 backdrop-blur-sm opacity-0 transition-opacity duration-300">
+        <div class="custom-card max-w-lg w-full m-4 p-8 relative transform scale-90 transition-transform duration-300 border-2 border-[var(--accent-color)]" id="modal-content">
+            <button onclick="closeModal()" class="absolute top-4 right-4 text-2xl hover:text-[var(--accent-color)] transition">&times;</button>
+            <div id="modal-icon" class="text-5xl mb-6 accent-text"><i class="fa-solid fa-gamepad"></i></div>
+            <h3 id="modal-title" class="text-3xl font-bold mb-4 font-head uppercase">Game Title</h3>
+            <p id="modal-desc" class="mb-8 opacity-80 leading-relaxed font-mono text-sm">Description goes here...</p>
+            <button class="btn-primary w-full py-4 font-bold uppercase tracking-widest text-lg">Play Now</button>
+        </div>
+    </div>
+
+    <!-- TOAST CONTAINER -->
+    <div id="toast-container"></div>
+
+    <!-- SCROLL TO TOP -->
+    <div id="scroll-top" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+        <i class="fa-solid fa-arrow-up"></i>
+    </div>
+
+    <!-- JAVASCRIPT -->
+    <script>
+        const state = { manualTime: false, time: 'day', mood: 'zen' };
+
+        // --- CORE FUNCTIONS ---
+        function updateTime() {
+            const now = new Date();
+            document.getElementById('clock').textContent = now.toLocaleTimeString();
+            if (!state.manualTime) {
+                const hour = now.getHours();
+                let phase = 'night';
+                if (hour >= 6 && hour < 12) phase = 'morning';
+                else if (hour >= 12 && hour < 17) phase = 'day';
+                else if (hour >= 17 && hour < 22) phase = 'evening';
+                if (state.time !== phase) applyTheme(phase, state.mood);
+            }
+        }
+
+        function toggleAutoTime() {
+            state.manualTime = !state.manualTime;
+            const autoBtn = document.getElementById('btn-auto');
+            const manualGroup = document.getElementById('manual-time-group');
+            if (state.manualTime) {
+                autoBtn.classList.remove('active');
+                autoBtn.setAttribute('data-tooltip', 'Авто: ВЫКЛ');
+                manualGroup.classList.remove('hidden'); manualGroup.classList.add('flex');
+                document.getElementById('time-label').textContent = "MANUAL";
+                updateManualButtonsUI();
+            } else {
+                autoBtn.classList.add('active');
+                autoBtn.setAttribute('data-tooltip', 'Авто: ВКЛ');
+                manualGroup.classList.add('hidden'); manualGroup.classList.remove('flex');
+                document.getElementById('time-label').textContent = "AUTO";
+                updateTime();
+            }
+        }
+
+        function setManualTime(phase) {
+            if (!state.manualTime) toggleAutoTime();
+            applyTheme(phase, state.mood);
+            updateManualButtonsUI();
+        }
+
+        function updateManualButtonsUI() {
+            document.querySelectorAll('[data-time]').forEach(btn => btn.classList.toggle('active', btn.dataset.time === state.time));
+        }
+
+        function setMood(moodName) {
+            applyTheme(state.time, moodName);
+            document.querySelectorAll('.mood-btn[data-mood]').forEach(btn => btn.classList.toggle('active', btn.dataset.mood === moodName));
+        }
+
+        function applyTheme(timePhase, moodName) {
+            document.body.className = `time-${timePhase} mood-${moodName}`;
+            state.time = timePhase; state.mood = moodName;
+            const statusMap = {'zen': 'ZEN', 'action': 'ASSAULT', 'mystery': 'ARCANE', 'retro': '8-BIT', 'minimal': 'CORE'};
+            const statusEl = document.getElementById('system-status');
+            if(statusEl) statusEl.innerText = statusMap[moodName] || moodName.toUpperCase();
+        }
+
+        // --- NEW FEATURES ---
+        
+        // Search
+        function searchGames() {
+            const query = document.getElementById('game-search').value.toLowerCase();
+            filterGamesByQuery(query);
+        }
+        function searchGamesMobile(query) {
+            filterGamesByQuery(query.toLowerCase());
+        }
+        function filterGamesByQuery(query) {
+            const cards = document.querySelectorAll('#games-grid article');
+            cards.forEach(card => {
+                const title = card.getAttribute('data-title').toLowerCase();
+                if(title.includes(query)) {
+                    card.style.display = 'block';
+                    setTimeout(() => card.classList.add('reveal', 'active'), 50);
+                } else {
+                    card.style.display = 'none';
+                    card.classList.remove('active');
+                }
+            });
+        }
+
+        // Filter Categories
+        function filterGames(cat) {
+            const cards = document.querySelectorAll('#games-grid article');
+            document.querySelectorAll('.filter-btn').forEach(b => {
+                const isActive = b.innerText.toLowerCase().includes(cat === 'all' ? 'все' : cat);
+                b.classList.toggle('bg-[var(--accent-color)]', isActive);
+                b.classList.toggle('text-[var(--bg-body)]', isActive);
+            });
+            cards.forEach(card => {
+                const visible = cat === 'all' || card.dataset.category === cat;
+                card.style.display = visible ? 'block' : 'none';
+                if(visible) setTimeout(() => card.classList.add('reveal', 'active'), 50);
+            });
+        }
+
+        // Favorites with Toast
+        function toggleFav(btn, title) {
+            btn.classList.toggle('active');
+            const icon = btn.querySelector('i');
+            if(btn.classList.contains('active')) {
+                icon.classList.remove('fa-regular');
+                icon.classList.add('fa-solid');
+                showToast(`${title} добавлено в избранное!`, 'success');
+            } else {
+                icon.classList.add('fa-regular');
+                icon.classList.remove('fa-solid');
+                showToast(`${title} удалено из избранного.`, 'info');
+            }
+        }
+
+        function showToast(msg, type) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-check-circle text-green-500' : 'fa-info-circle text-blue-500'}"></i> <span>${msg}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        // --- 3D SCENES ---
+        function init3D(id, type) {
+            const container = document.getElementById(id);
+            if(!container) return;
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(50, container.clientWidth / container.clientHeight, 0.1, 100);
+            camera.position.z = 4;
+            const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            container.appendChild(renderer.domElement);
+            const ambient = new THREE.AmbientLight(0xffffff, 0.7); scene.add(ambient);
+            const direct = new THREE.DirectionalLight(0xffffff, 0.8); direct.position.set(2, 5, 5); scene.add(direct);
+            const group = new THREE.Group();
+
+            if(type === 'tank') {
+                const matBody = new THREE.MeshPhongMaterial({ color: 0x3366cc, flatShading: true });
+                const matDark = new THREE.MeshPhongMaterial({ color: 0x111827 });
+                const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.3, 1, 6), matBody);
+                const head = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.3, 0.4), matDark); head.position.y = 0.7;
+                const shoulderL = new THREE.Mesh(new THREE.SphereGeometry(0.3), matDark); shoulderL.position.set(-0.6, 0.3, 0);
+                const shoulderR = new THREE.Mesh(new THREE.SphereGeometry(0.3), matDark); shoulderR.position.set(0.6, 0.3, 0);
+                const armL = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.8, 0.2), matBody); armL.position.set(-0.6, -0.2, 0);
+                const armR = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.8, 0.2), matBody); armR.position.set(0.6, -0.2, 0);
+                group.add(torso, head, shoulderL, shoulderR, armL, armR);
+            } else if(type === 'drone') {
+                const core = new THREE.Mesh(new THREE.SphereGeometry(0.6, 16, 16), new THREE.MeshPhongMaterial({ color: 0xcc3333 }));
+                const ring = new THREE.Mesh(new THREE.TorusGeometry(1, 0.05, 16, 100), new THREE.MeshPhongMaterial({ color: 0x888888 }));
+                ring.rotation.x = Math.PI/2; group.add(core, ring);
+            } else {
+                const crystal = new THREE.Mesh(new THREE.OctahedronGeometry(1), new THREE.MeshPhongMaterial({ color: 0x9933cc, flatShading: true }));
+                group.add(crystal);
+            }
+            scene.add(group);
+            
+            let mouseX = 0;
+            container.addEventListener('mousemove', e => {
+                const rect = container.getBoundingClientRect();
+                mouseX = ((e.clientX - rect.left) / container.clientWidth) * 2 - 1;
+            });
+            function animate() {
+                requestAnimationFrame(animate);
+                group.rotation.y += 0.01 + (mouseX * 0.05);
+                group.position.y = Math.sin(Date.now() * 0.002) * 0.1;
+                renderer.render(scene, camera);
+            }
+            animate();
+            window.addEventListener('resize', () => {
+                renderer.setSize(container.clientWidth, container.clientHeight);
+                camera.aspect = container.clientWidth / container.clientHeight;
+                camera.updateProjectionMatrix();
+            });
+        }
+
+        // --- INIT ---
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => { if(entry.isIntersecting) entry.target.classList.add('active'); });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        document.getElementById('mobile-menu-btn').onclick = () => document.getElementById('mobile-menu').classList.toggle('hidden');
+
+        // Modal
+        function openModal(title, desc, theme) {
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-desc').innerText = desc;
+            const modal = document.getElementById('game-modal');
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                document.getElementById('modal-content').classList.remove('scale-90');
+                document.getElementById('modal-content').classList.add('scale-100');
+            }, 10);
+        }
+        function closeModal() {
+            const modal = document.getElementById('game-modal');
+            modal.classList.add('opacity-0');
+            document.getElementById('modal-content').classList.remove('scale-100');
+            document.getElementById('modal-content').classList.add('scale-90');
+            setTimeout(() => modal.classList.add('hidden'), 300);
+        }
+        
+        // Scroll To Top Logic
+        window.addEventListener('scroll', () => {
+            const btn = document.getElementById('scroll-top');
+            if(window.scrollY > 300) btn.classList.add('visible');
+            else btn.classList.remove('visible');
+        });
+
+        window.onload = () => {
+            updateTime(); setInterval(updateTime, 1000);
+            setMood('zen');
+            init3D('char-1', 'tank'); init3D('char-2', 'drone'); init3D('char-3', 'crystal');
+        };
+    </script>
+</body>
+</html>
